@@ -1,0 +1,175 @@
+<div class="audit-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Audit Logs</h1>
+      <p>Track system activities and user actions</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="accent" (click)="exportLogs()">
+        <mat-icon>download</mat-icon>
+        Export Logs
+      </button>
+      <button mat-raised-button color="primary" (click)="refreshLogs()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Card -->
+  <mat-card class="filters-card">
+    <mat-card-header>
+      <mat-card-title>Filters</mat-card-title>
+      <mat-card-subtitle>Filter audit logs by criteria</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="filterForm" class="filters-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Employee ID</mat-label>
+            <input matInput type="number" formControlName="employeeId">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Action</mat-label>
+            <mat-select formControlName="action">
+              <mat-option value="">All Actions</mat-option>
+              <mat-option value="Login">Login</mat-option>
+              <mat-option value="Logout">Logout</mat-option>
+              <mat-option value="Attendance Marked">Attendance Marked</mat-option>
+              <mat-option value="Leave Applied">Leave Applied</mat-option>
+              <mat-option value="Payroll Generated">Payroll Generated</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>From Date</mat-label>
+            <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom">
+            <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
+            <mat-datepicker #fromPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>To Date</mat-label>
+            <input matInput [matDatepicker]="toPicker" formControlName="dateTo">
+            <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
+            <mat-datepicker #toPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" (click)="applyFilters()">
+            <mat-icon>filter_list</mat-icon>
+            Apply Filters
+          </button>
+          <button mat-button (click)="clearFilters()">
+            <mat-icon>clear</mat-icon>
+            Clear Filters
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Audit Logs Table -->
+  <mat-card class="logs-card">
+    <mat-card-header>
+      <mat-card-title>Audit Logs</mat-card-title>
+      <mat-card-subtitle>{{ filteredLogs.length }} records found</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Loading audit logs...</p>
+      </div>
+
+      <div *ngIf="!loading && filteredLogs.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">history</mat-icon>
+        <h3>No audit logs found</h3>
+        <p>No audit logs match your current filters.</p>
+        <button mat-raised-button color="primary" (click)="clearFilters()">
+          <mat-icon>clear</mat-icon>
+          Clear Filters
+        </button>
+      </div>
+
+      <div *ngIf="!loading && filteredLogs.length > 0" class="table-container">
+        <table mat-table [dataSource]="filteredLogs" class="audit-table">
+          <!-- Timestamp Column -->
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef>Timestamp</th>
+            <td mat-cell *matCellDef="let log">
+              <div class="timestamp-info">
+                <span class="timestamp">{{ formatTimestamp(log.timestamp) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Employee ID Column -->
+          <ng-container matColumnDef="employeeId">
+            <th mat-header-cell *matHeaderCellDef>Employee ID</th>
+            <td mat-cell *matCellDef="let log">{{ log.employeeId }}</td>
+          </ng-container>
+
+          <!-- Action Column -->
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let log">
+              <mat-chip [color]="getActionColor(log.action)" selected>
+                {{ log.action }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Details Column -->
+          <ng-container matColumnDef="details">
+            <th mat-header-cell *matHeaderCellDef>Details</th>
+            <td mat-cell *matCellDef="let log">
+              <span class="details-text">{{ log.details || 'No details available' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- IP Address Column -->
+          <ng-container matColumnDef="ipAddress">
+            <th mat-header-cell *matHeaderCellDef>IP Address</th>
+            <td mat-cell *matCellDef="let log">
+              <span class="ip-address">{{ log.ipAddress || 'N/A' }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Summary Statistics -->
+  <mat-card class="stats-card" *ngIf="!loading && filteredLogs.length > 0">
+    <mat-card-header>
+      <mat-card-title>Summary Statistics</mat-card-title>
+      <mat-card-subtitle>Overview of audit log activities</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value">{{ filteredLogs.length }}</div>
+          <div class="stat-label">Total Logs</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ getUniqueEmployeeCount() }}</div>
+          <div class="stat-label">Unique Employees</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ getUniqueActionCount() }}</div>
+          <div class="stat-label">Action Types</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ getTodayLogsCount() }}</div>
+          <div class="stat-label">Today's Logs</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

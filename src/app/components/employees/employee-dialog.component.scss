@@ -1,0 +1,80 @@
+.dialog-content {
+  min-width: 500px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.half-width {
+  grid-column: span 1;
+}
+
+.dialog-actions {
+  padding: 16px 24px 24px 24px;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 24px;
+  
+  button {
+    margin-left: 8px;
+    
+    &:first-child {
+      margin-left: 0;
+    }
+  }
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+mat-spinner {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+// Mobile responsiveness
+@media (max-width: 768px) {
+  .dialog-content {
+    min-width: auto;
+    max-width: 90vw;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .half-width {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .dialog-content {
+    padding: 16px;
+  }
+  
+  .dialog-actions {
+    flex-direction: column;
+    align-items: stretch;
+    
+    button {
+      margin: 4px 0 0 0;
+      
+      &:first-child {
+        margin: 0;
+      }
+    }
+  }
+}

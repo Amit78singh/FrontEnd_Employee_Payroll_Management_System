@@ -1,0 +1,120 @@
+<div class="employees-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Employee Management</h1>
+      <p>Manage employee records and information</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="openAddDialog()">
+      <mat-icon>add</mat-icon>
+      Add Employee
+    </button>
+  </div>
+
+  <mat-card class="employees-card">
+    <mat-card-header>
+      <mat-card-title>Employee List</mat-card-title>
+      <mat-card-subtitle>{{ dataSource.data.length }} employees</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Search Filter -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search employees</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Search by name, email, or employee ID">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <!-- Loading Spinner -->
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Loading employees...</p>
+      </div>
+
+      <!-- Employee Table -->
+      <div *ngIf="!loading" class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="employees-table">
+          <!-- Employee ID Column -->
+          <ng-container matColumnDef="employeeId">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Employee ID</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.employeeId }}</td>
+          </ng-container>
+
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+            <td mat-cell *matCellDef="let employee">{{ getEmployeeName(employee) }}</td>
+          </ng-container>
+
+          <!-- Email Column -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.email }}</td>
+          </ng-container>
+
+          <!-- Position Column -->
+          <ng-container matColumnDef="position">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Position</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.roleName || 'Not specified' }}</td>
+          </ng-container>
+
+          <!-- Department Column -->
+          <ng-container matColumnDef="department">
+            <th mat-header-cell *matHeaderCellDef>Department</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.departmentName || 'Not assigned' }}</td>
+          </ng-container>
+
+          <!-- Salary Column -->
+          <ng-container matColumnDef="salary">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Salary</th>
+            <td mat-cell *matCellDef="let employee">₹{{ formatSalary(employee.salary) }}</td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let employee">
+              <mat-chip [color]="getStatusColor(employee.isActive)" selected>
+                {{ getStatusText(employee.isActive) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let employee">
+              <button mat-icon-button color="primary" (click)="openEditDialog(employee)" matTooltip="Edit Employee">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteEmployee(employee)" matTooltip="Delete Employee">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <!-- No Data Message -->
+        <div *ngIf="dataSource.data.length === 0" class="no-data-container">
+          <mat-icon class="no-data-icon">people</mat-icon>
+          <h3>No employees found</h3>
+          <p>Get started by adding your first employee.</p>
+          <button mat-raised-button color="primary" (click)="openAddDialog()">
+            <mat-icon>add</mat-icon>
+            Add First Employee
+          </button>
+        </div>
+
+        <!-- Paginator -->
+        <mat-paginator 
+          *ngIf="dataSource.data.length > 0"
+          [pageSizeOptions]="[5, 10, 25, 100]" 
+          showFirstLastButtons
+          aria-label="Select page of employees">
+        </mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

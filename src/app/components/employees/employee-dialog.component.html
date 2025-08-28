@@ -1,0 +1,116 @@
+<h2 mat-dialog-title>{{ getDialogTitle() }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
+    <div class="form-grid">
+      <!-- Full Name -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Full Name</mat-label>
+        <input matInput formControlName="fullName" [disabled]="loading">
+        <mat-error *ngIf="fullName?.hasError('required')">
+          Full name is required
+        </mat-error>
+        <mat-error *ngIf="fullName?.hasError('minlength')">
+          Full name must be at least 2 characters
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Email -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" [disabled]="loading">
+        <mat-error *ngIf="email?.hasError('required')">
+          Email is required
+        </mat-error>
+        <mat-error *ngIf="email?.hasError('email')">
+          Please enter a valid email address
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Phone -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Phone (Optional)</mat-label>
+        <input matInput formControlName="phone" [disabled]="loading">
+      </mat-form-field>
+
+      <!-- Gender -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Gender (Optional)</mat-label>
+        <mat-select formControlName="gender" [disabled]="loading">
+          <mat-option value="M">Male</mat-option>
+          <mat-option value="F">Female</mat-option>
+          <mat-option value="O">Other</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Join Date -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Join Date</mat-label>
+        <input matInput [matDatepicker]="joinPicker" formControlName="joinDate" [disabled]="loading">
+        <mat-datepicker-toggle matIconSuffix [for]="joinPicker"></mat-datepicker-toggle>
+        <mat-datepicker #joinPicker></mat-datepicker>
+        <mat-error *ngIf="joinDate?.hasError('required')">
+          Join date is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Department -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Department (Optional)</mat-label>
+        <mat-select formControlName="departmentId" [disabled]="loading">
+          <mat-option [value]="1">Human Resources</mat-option>
+          <mat-option [value]="2">Information Technology</mat-option>
+          <mat-option [value]="3">Finance</mat-option>
+          <mat-option [value]="4">Operations</mat-option>
+          <mat-option [value]="5">Marketing</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Role -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Role (Optional)</mat-label>
+        <mat-select formControlName="roleId" [disabled]="loading">
+          <mat-option [value]="1">Manager</mat-option>
+          <mat-option [value]="2">Senior Developer</mat-option>
+          <mat-option [value]="3">Junior Developer</mat-option>
+          <mat-option [value]="4">HR Executive</mat-option>
+          <mat-option [value]="5">Accountant</mat-option>
+          <mat-option [value]="6">Marketing Executive</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Salary -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Salary (Optional)</mat-label>
+        <input matInput type="number" formControlName="salary" [disabled]="loading" placeholder="Enter salary in ₹">
+        <span matTextPrefix>₹&nbsp;</span>
+        <mat-error *ngIf="salary?.hasError('min')">
+          Salary must be greater than 0
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Status -->
+      <mat-form-field appearance="outline" class="half-width">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="isActive" [disabled]="loading">
+          <mat-option [value]="true">Active</mat-option>
+          <mat-option [value]="false">Inactive</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button (click)="onCancel()" [disabled]="loading">
+    Cancel
+  </button>
+  <button 
+    mat-raised-button 
+    color="primary" 
+    (click)="onSubmit()" 
+    [disabled]="employeeForm.invalid || loading">
+    <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+    <span [style.margin-left]="loading ? '8px' : '0'">{{ getSubmitButtonText() }}</span>
+  </button>
+</mat-dialog-actions>

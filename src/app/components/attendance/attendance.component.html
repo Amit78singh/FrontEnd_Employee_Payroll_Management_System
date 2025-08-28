@@ -1,0 +1,136 @@
+<div class="attendance-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Attendance Management</h1>
+      <p>Track and manage employee attendance</p>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="actions-section">
+    <mat-card class="action-card" (click)="markAttendance()">
+      <mat-card-content>
+        <mat-icon class="action-icon">access_time</mat-icon>
+        <h3>Mark Attendance</h3>
+        <p>Record your check-in/check-out time</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="action-card" (click)="bulkInsert()">
+      <mat-card-content>
+        <mat-icon class="action-icon">upload_file</mat-icon>
+        <h3>Bulk Insert</h3>
+        <p>Import multiple attendance records</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="action-card" (click)="viewSummary()">
+      <mat-card-content>
+        <mat-icon class="action-icon">analytics</mat-icon>
+        <h3>View Summary</h3>
+        <p>Monthly attendance reports</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Attendance History -->
+  <mat-card class="attendance-card">
+    <mat-card-header>
+      <mat-card-title>Recent Attendance</mat-card-title>
+      <mat-card-subtitle>Your attendance history</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <table mat-table [dataSource]="attendanceData" class="attendance-table">
+        <!-- Date Column -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let record">{{ record.attendanceDate | date:'shortDate' }}</td>
+        </ng-container>
+
+        <!-- Check In Column -->
+        <ng-container matColumnDef="checkIn">
+          <th mat-header-cell *matHeaderCellDef>Check In</th>
+          <td mat-cell *matCellDef="let record">{{ record.inTime }}</td>
+        </ng-container>
+
+        <!-- Check Out Column -->
+        <ng-container matColumnDef="checkOut">
+          <th mat-header-cell *matHeaderCellDef>Check Out</th>
+          <td mat-cell *matCellDef="let record">{{ record.outTime }}</td>
+        </ng-container>
+
+        <!-- Hours Column -->
+        <ng-container matColumnDef="hours">
+          <th mat-header-cell *matHeaderCellDef>Hours</th>
+          <td mat-cell *matCellDef="let record">{{ record.totalHours }}h</td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let record">
+            <mat-chip [color]="getStatusColor(record.status)" selected>
+              {{ record.status }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Attendance Form -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Mark Attendance</mat-card-title>
+      <mat-card-subtitle>Record your attendance for today</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form [formGroup]="attendanceForm" (ngSubmit)="markAttendance()">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="attendanceDate">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Check In Time</mat-label>
+            <input matInput type="time" formControlName="inTime">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Check Out Time</mat-label>
+            <input matInput type="time" formControlName="outTime">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="Present">Present</mat-option>
+              <mat-option value="Absent">Absent</mat-option>
+              <mat-option value="Leave">Leave</mat-option>
+              <mat-option value="Half Day">Half Day</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+            <mat-icon>check</mat-icon>
+            Mark Attendance
+          </button>
+          <button mat-button type="button" (click)="attendanceForm.reset()">
+            <mat-icon>refresh</mat-icon>
+            Reset
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

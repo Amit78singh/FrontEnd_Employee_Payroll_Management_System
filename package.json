@@ -1,0 +1,35 @@
+{
+  "name": "employee-payroll-frontend",
+  "version": "1.0.0",
+  "description": "A modern, production-ready Angular application for managing employee payroll, built with standalone components and Angular Material design.",
+  "main": "index.js",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --host 0.0.0.0 --port 4200",
+    "build": "ng build",
+    "test": "ng test",
+    "lint": "ng lint",
+    "e2e": "ng e2e"
+  },
+  "keywords": ["angular", "payroll", "employee-management", "material-design", "typescript"],
+  "author": "Employee Payroll Team",
+  "license": "MIT",
+  "dependencies": {
+    "@angular-devkit/build-angular": "^20.2.0",
+    "@angular/animations": "^20.2.1",
+    "@angular/cdk": "^20.2.0",
+    "@angular/cli": "^20.2.0",
+    "@angular/common": "^20.2.1",
+    "@angular/compiler": "^20.2.1",
+    "@angular/compiler-cli": "^20.2.1",
+    "@angular/core": "^20.2.1",
+    "@angular/forms": "^20.2.1",
+    "@angular/material": "^20.2.0",
+    "@angular/platform-browser": "^20.2.1",
+    "@angular/platform-browser-dynamic": "^20.2.1",
+    "@angular/router": "^20.2.1",
+    "rxjs": "^7.8.2",
+    "typescript": "^5.9.2",
+    "zone.js": "^0.15.1"
+  }
+}

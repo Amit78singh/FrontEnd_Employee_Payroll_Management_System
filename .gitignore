@@ -1,0 +1,24 @@
+# Ignore Node.js dependencies
+node_modules/
+dist/
+
+# Ignore Angular build cache
+FrontEnd_Employe_Payroll/EmployeePayrollApp/.angular/cache/
+
+# Ignore .NET build outputs
+bin/
+obj/
+
+# Ignore Visual Studio files
+.vs/
+*.user
+*.suo
+
+# Logs
+*.log
+
+# OS junk
+Thumbs.db
+.DS_Store
+package-lock.json
+.angular

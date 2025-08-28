@@ -1,0 +1,280 @@
+.leave-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  
+  .header-content {
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 32px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    p {
+      margin: 0;
+      color: #666;
+      font-size: 16px;
+    }
+  }
+}
+
+.balance-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 32px;
+  
+  mat-card-header {
+    padding-bottom: 16px;
+  }
+  
+  mat-card-title {
+    font-size: 24px;
+    font-weight: 600;
+  }
+  
+  mat-card-subtitle {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 24px;
+}
+
+.balance-item {
+  text-align: center;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  
+  &.total {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    
+    .balance-value, .balance-label {
+      color: white;
+    }
+  }
+}
+
+.balance-value {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  
+  &.sick { color: #f44336; }
+  &.vacation { color: #4caf50; }
+  &.personal { color: #ff9800; }
+  &.total-value { color: white; }
+}
+
+.balance-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+}
+
+.requests-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 32px;
+}
+
+.tab-content {
+  padding: 24px;
+}
+
+.table-header {
+  margin-bottom: 24px;
+  
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.leave-table {
+  width: 100%;
+  
+  th {
+    background-color: #f5f5f5;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  td, th {
+    padding: 16px 8px;
+  }
+  
+  tr:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 32px;
+  text-align: center;
+  
+  .empty-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+  
+  h4 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    color: #333;
+  }
+  
+  p {
+    margin: 0 0 24px 0;
+    color: #666;
+    font-size: 16px;
+  }
+}
+
+.notice-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  
+  mat-card-content {
+    padding: 32px;
+    text-align: center;
+    
+    .notice-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.8;
+    }
+    
+    h3 {
+      margin: 0 0 16px 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    
+    p {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+    
+    ul {
+      text-align: left;
+      max-width: 500px;
+      margin: 0 auto;
+      
+      li {
+        margin-bottom: 8px;
+        opacity: 0.9;
+      }
+    }
+  }
+}
+
+// Action buttons styling
+button[mat-icon-button] {
+  margin: 0 2px;
+  
+  &:hover {
+    transform: scale(1.1);
+    transition: transform 0.2s;
+  }
+}
+
+// Mobile responsiveness
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    
+    button {
+      align-self: stretch;
+    }
+  }
+  
+  .balance-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .page-header .header-content h1 {
+    font-size: 24px;
+  }
+  
+  .leave-table {
+    font-size: 14px;
+    
+    td, th {
+      padding: 12px 6px;
+    }
+  }
+  
+  .tab-content {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .balance-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .notice-card mat-card-content {
+    padding: 24px 16px;
+    
+    .notice-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+    }
+    
+    h3 {
+      font-size: 20px;
+    }
+  }
+  
+  .empty-state {
+    padding: 32px 16px;
+    
+    .empty-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+    }
+    
+    h4 {
+      font-size: 18px;
+    }
+  }
+}

@@ -1,0 +1,224 @@
+<div class="payroll-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Payroll Management</h1>
+      <p>Calculate and manage employee payroll</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="accent" (click)="exportPayroll()">
+        <mat-icon>download</mat-icon>
+        Export Reports
+      </button>
+      <button mat-raised-button color="primary" (click)="generatePayroll()">
+        <mat-icon>calculate</mat-icon>
+        Generate Payroll
+      </button>
+    </div>
+  </div>
+
+  <!-- Payroll Summary Card -->
+  <mat-card class="summary-card">
+    <mat-card-header>
+      <mat-card-title>Payroll Summary</mat-card-title>
+      <mat-card-subtitle>{{ payrollSummary.period }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-value employees">{{ payrollSummary.totalEmployees }}</div>
+          <div class="summary-label">Total Employees</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value gross">{{ formatCurrency(payrollSummary.totalGrossPay) }}</div>
+          <div class="summary-label">Gross Pay</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value deductions">{{ formatCurrency(payrollSummary.totalDeductions) }}</div>
+          <div class="summary-label">Total Deductions</div>
+        </div>
+        <div class="summary-item total">
+          <div class="summary-value net">{{ formatCurrency(payrollSummary.totalNetPay) }}</div>
+          <div class="summary-label">Net Pay</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Payroll Management Form -->
+  <mat-card class="calculation-card">
+    <mat-card-header>
+      <mat-card-title>Payroll Management</mat-card-title>
+      <mat-card-subtitle>Calculate salary and generate payroll records</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner></mat-spinner>
+      </div>
+      
+      <form [formGroup]="calculateForm" class="calculation-form" *ngIf="!loading">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Employee ID</mat-label>
+            <input matInput type="number" formControlName="employeeId">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Year</mat-label>
+            <input matInput type="number" formControlName="year">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Month</mat-label>
+            <input matInput type="number" formControlName="month" min="1" max="12">
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Basic Salary</mat-label>
+            <input matInput type="number" formControlName="basicSalary">
+            <span matTextPrefix>₹</span>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Working Days</mat-label>
+            <input matInput type="number" formControlName="workingDays">
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" (click)="calculateAndGeneratePayroll()" [disabled]="loading">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <span *ngIf="!loading">Process Payroll</span>
+            <span *ngIf="loading">Processing...</span>
+          </button>
+          <button mat-stroked-button color="accent" (click)="previewCalculation()" [disabled]="loading">
+            <mat-icon>preview</mat-icon>
+            Preview Calculation
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Payroll Records -->
+  <mat-card class="records-card">
+    <mat-card-header>
+      <mat-card-title>Payroll Records</mat-card-title>
+      <mat-card-subtitle>{{ payrollRecords.length }} records found</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div *ngIf="payrollRecords.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">payment</mat-icon>
+        <h3>No payroll records found</h3>
+        <p>Generate your first payroll to see records here.</p>
+        <button mat-raised-button color="primary" (click)="generatePayroll()">
+          <mat-icon>add</mat-icon>
+          Generate First Payroll
+        </button>
+      </div>
+
+      <div *ngIf="payrollRecords.length > 0" class="table-container">
+        <table mat-table [dataSource]="payrollRecords" class="payroll-table">
+          <!-- Employee Name Column -->
+          <ng-container matColumnDef="employeeName">
+            <th mat-header-cell *matHeaderCellDef>Employee</th>
+            <td mat-cell *matCellDef="let record">
+              <div class="employee-info">
+                <span class="employee-name">{{ record.employeeName }}</span>
+                <span class="employee-id">{{ record.employeeId }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Period Column -->
+          <ng-container matColumnDef="period">
+            <th mat-header-cell *matHeaderCellDef>Period</th>
+            <td mat-cell *matCellDef="let record">{{ record.period }}</td>
+          </ng-container>
+
+          <!-- Base Salary Column -->
+          <ng-container matColumnDef="baseSalary">
+            <th mat-header-cell *matHeaderCellDef>Base Salary</th>
+            <td mat-cell *matCellDef="let record">{{ formatCurrency(record.baseSalary) }}</td>
+          </ng-container>
+
+          <!-- Overtime Column -->
+          <ng-container matColumnDef="overtime">
+            <th mat-header-cell *matHeaderCellDef>Overtime</th>
+            <td mat-cell *matCellDef="let record">{{ formatCurrency(record.overtime) }}</td>
+          </ng-container>
+
+          <!-- Deductions Column -->
+          <ng-container matColumnDef="deductions">
+            <th mat-header-cell *matHeaderCellDef>Deductions</th>
+            <td mat-cell *matCellDef="let record">{{ formatCurrency(record.deductions) }}</td>
+          </ng-container>
+
+          <!-- Net Pay Column -->
+          <ng-container matColumnDef="netPay">
+            <th mat-header-cell *matHeaderCellDef>Net Pay</th>
+            <td mat-cell *matCellDef="let record">
+              <span class="net-pay">{{ formatCurrency(record.netPay) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let record">
+              <mat-chip [color]="getStatusColor(record.status)" selected>
+                {{ record.status | titlecase }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let record">
+              <button 
+                mat-icon-button 
+                color="primary" 
+                (click)="viewPayslip(record)"
+                matTooltip="View Payslip">
+                <mat-icon>description</mat-icon>
+              </button>
+              <button 
+                mat-icon-button 
+                color="accent" 
+                (click)="processPayroll(record)"
+                matTooltip="Process Payroll"
+                [disabled]="record.status === 'processed'">
+                <mat-icon>play_arrow</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Payroll Features -->
+  <mat-card class="features-card">
+    <mat-card-content>
+      <mat-icon class="features-icon">check_circle</mat-icon>
+      <h3>Payroll Management Features</h3>
+      <p>
+        The payroll management system includes the following features:
+      </p>
+      <ul>
+        <li>✅ Salary calculation for individual employees</li>
+        <li>✅ Monthly payroll generation</li>
+        <li>✅ Payslip viewing and management</li>
+        <li>✅ Payroll records tracking</li>
+        <li>✅ Export functionality for reports</li>
+        <li>🔄 Integration with attendance system (in progress)</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

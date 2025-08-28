@@ -1,0 +1,301 @@
+<div class="leave-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Leave Management</h1>
+      <p>Manage leave requests and approvals</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="requestLeave()">
+      <mat-icon>add</mat-icon>
+      Request Leave
+    </button>
+  </div>
+
+  <!-- Leave Balance Card -->
+  <mat-card class="balance-card">
+    <mat-card-header>
+      <mat-card-title>Leave Balance</mat-card-title>
+      <mat-card-subtitle>Available leave days for this year</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="balance-grid">
+        <div class="balance-item">
+          <div class="balance-value sick">{{ leaveBalance.sick }}</div>
+          <div class="balance-label">Sick Leave</div>
+        </div>
+        <div class="balance-item">
+          <div class="balance-value vacation">{{ leaveBalance.vacation }}</div>
+          <div class="balance-label">Vacation</div>
+        </div>
+        <div class="balance-item">
+          <div class="balance-value personal">{{ leaveBalance.personal }}</div>
+          <div class="balance-label">Personal</div>
+        </div>
+        <div class="balance-item total">
+          <div class="balance-value total-value">{{ leaveBalance.total }}</div>
+          <div class="balance-label">Total Available</div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Leave Requests Tabs -->
+  <mat-card class="requests-card">
+    <mat-tab-group>
+      <!-- My Leave Requests -->
+      <mat-tab label="My Requests">
+        <div class="tab-content">
+          <!-- Leave Application Form -->
+          <mat-card class="form-card">
+            <mat-card-header>
+              <mat-card-title>Apply for Leave</mat-card-title>
+              <mat-card-subtitle>Submit a new leave request</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <form [formGroup]="leaveForm" (ngSubmit)="applyLeave()">
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>From Date *</mat-label>
+                    <input matInput [matDatepicker]="fromPicker" formControlName="fromDate" readonly>
+                    <mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #fromPicker></mat-datepicker>
+                    <mat-error *ngIf="leaveForm.get('fromDate')?.hasError('required') && leaveForm.get('fromDate')?.touched">
+                      From date is required
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="half-width">
+                    <mat-label>To Date *</mat-label>
+                    <input matInput [matDatepicker]="toPicker" formControlName="toDate" readonly>
+                    <mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #toPicker></mat-datepicker>
+                    <mat-error *ngIf="leaveForm.get('toDate')?.hasError('required') && leaveForm.get('toDate')?.touched">
+                      To date is required
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Reason *</mat-label>
+                  <textarea matInput rows="3" formControlName="reason" placeholder="Please provide reason for leave"></textarea>
+                  <mat-error *ngIf="leaveForm.get('reason')?.hasError('required') && leaveForm.get('reason')?.touched">
+                    Reason is required
+                  </mat-error>
+                  <mat-error *ngIf="leaveForm.get('reason')?.hasError('minlength') && leaveForm.get('reason')?.touched">
+                    Reason must be at least 3 characters
+                  </mat-error>
+                </mat-form-field>
+
+                <div class="form-actions">
+                  <button 
+                    mat-raised-button 
+                    color="primary" 
+                    type="submit" 
+                    [disabled]="loading || !leaveForm.valid">
+                    <mat-icon *ngIf="!loading">send</mat-icon>
+                    <mat-spinner *ngIf="loading" diameter="20" style="margin-right: 8px;"></mat-spinner>
+                    <span *ngIf="!loading">Submit Leave Request</span>
+                    <span *ngIf="loading">Processing...</span>
+                  </button>
+                  <span class="calculated-days" *ngIf="calculateDays() > 0">
+                    Total days: {{ calculateDays() }}
+                  </span>
+                </div>
+              </form>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- My Leave History -->
+          <mat-card class="leave-card">
+            <mat-card-header>
+              <mat-card-title>My Leave History</mat-card-title>
+              <mat-card-subtitle>Your recent leave requests</mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content>
+              <div *ngIf="loading" class="loading-container">
+                <mat-spinner></mat-spinner>
+              </div>
+              
+              <table mat-table [dataSource]="leaveData" class="leave-table" *ngIf="!loading">
+                <!-- From Date Column -->
+                <ng-container matColumnDef="fromDate">
+                  <th mat-header-cell *matHeaderCellDef>From Date</th>
+                  <td mat-cell *matCellDef="let leave">{{ leave.fromDate | date:'shortDate' }}</td>
+                </ng-container>
+
+                <!-- To Date Column -->
+                <ng-container matColumnDef="toDate">
+                  <th mat-header-cell *matHeaderCellDef>To Date</th>
+                  <td mat-cell *matCellDef="let leave">{{ leave.toDate | date:'shortDate' }}</td>
+                </ng-container>
+
+                <!-- Days Column -->
+                <ng-container matColumnDef="days">
+                  <th mat-header-cell *matHeaderCellDef>Days</th>
+                  <td mat-cell *matCellDef="let leave">{{ calculateLeaveDays(leave.fromDate, leave.toDate) }}</td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let leave">
+                    <mat-chip [color]="getStatusColor(leave.status)" selected>
+                      {{ leave.status }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let leave">
+                    <button mat-icon-button (click)="viewDetails(leave)" matTooltip="View Details">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    <button mat-icon-button *ngIf="leave.status === 'Pending'" (click)="cancelLeave(leave)" matTooltip="Cancel Request" color="warn">
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+
+              <div *ngIf="leaveData.length === 0 && !loading" class="empty-state">
+                <mat-icon class="empty-icon">event_available</mat-icon>
+                <h4>No leave requests found</h4>
+                <p>You haven't submitted any leave requests yet.</p>
+                <button mat-raised-button color="primary" (click)="requestLeave()">
+                  <mat-icon>add</mat-icon>
+                  Apply for Leave
+                </button>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Leave History -->
+          <mat-card class="leave-card">
+            <mat-card-header>
+              <mat-card-title>Leave History</mat-card-title>
+              <mat-card-subtitle>Your recent leave requests</mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content>
+              <div *ngIf="loading" class="loading-container">
+                <mat-spinner></mat-spinner>
+              </div>
+              
+              <table mat-table [dataSource]="leaveData" class="leave-table" *ngIf="!loading">
+                <!-- From Date Column -->
+                <ng-container matColumnDef="fromDate">
+                  <th mat-header-cell *matHeaderCellDef>From Date</th>
+                  <td mat-cell *matCellDef="let leave">{{ leave.fromDate | date:'shortDate' }}</td>
+                </ng-container>
+
+                <!-- To Date Column -->
+                <ng-container matColumnDef="toDate">
+                  <th mat-header-cell *matHeaderCellDef>To Date</th>
+                  <td mat-cell *matCellDef="let leave">{{ leave.toDate | date:'shortDate' }}</td>
+                </ng-container>
+
+                <!-- Days Column -->
+                <ng-container matColumnDef="days">
+                  <th mat-header-cell *matHeaderCellDef>Days</th>
+                  <td mat-cell *matCellDef="let leave">{{ calculateLeaveDays(leave.fromDate, leave.toDate) }}</td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let leave">
+                    <mat-chip [color]="getStatusColor(leave.status)" selected>
+                      {{ leave.status }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let leave">
+                    <button mat-icon-button (click)="viewDetails(leave)" matTooltip="View Details">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Pending Approvals (HR/Admin only) -->
+      <mat-tab label="Pending Approvals">
+        <div class="tab-content">
+          <div class="table-header">
+            <h3>Pending Approvals</h3>
+            <p>Leave requests awaiting your approval</p>
+          </div>
+
+          <div *ngIf="pendingApprovals.length === 0" class="empty-state">
+            <mat-icon class="empty-icon">check_circle</mat-icon>
+            <h4>No pending approvals</h4>
+            <p>All leave requests have been processed.</p>
+          </div>
+
+          <table mat-table [dataSource]="pendingApprovals" *ngIf="pendingApprovals.length > 0" class="leave-table">
+            <!-- Period Column -->
+            <ng-container matColumnDef="period">
+              <th mat-header-cell *matHeaderCellDef>Period</th>
+              <td mat-cell *matCellDef="let request">{{ formatDateRange(request.fromDate, request.toDate) }}</td>
+            </ng-container>
+
+            <!-- Days Column -->
+            <ng-container matColumnDef="days">
+              <th mat-header-cell *matHeaderCellDef>Days</th>
+              <td mat-cell *matCellDef="let request">{{ calculateLeaveDays(request.fromDate, request.toDate) }}</td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let request">
+                <mat-chip [color]="getStatusColor(request.status)" selected>
+                  {{ request.status | titlecase }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let request">
+                <button 
+                  mat-icon-button 
+                  color="primary" 
+                  (click)="approveLeave(request)"
+                  matTooltip="Approve">
+                  <mat-icon>check</mat-icon>
+                </button>
+                <button 
+                  mat-icon-button 
+                  color="warn" 
+                  (click)="rejectLeave(request)"
+                  matTooltip="Reject">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumnsPending"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumnsPending;"></tr>
+          </table>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+</div>
